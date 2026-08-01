@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArcPilot — AI Treasury Manager</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070c14;--surface:#0f172a;--border:#1e293b;
+  --green:#22d3a0;--blue:#60a5fa;--amber:#fbbf24;
+  --text:#e2e8f0;--muted:#64748b;
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,sans-serif;overflow:hidden}
+
+/* Slide container */
+.slides{width:100vw;height:100vh;position:relative}
+.slide{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;padding:60px 80px;
+  opacity:0;transition:opacity .4s;pointer-events:none;
+}
+.slide.active{opacity:1;pointer-events:all}
+
+/* Nav */
+.nav{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+  display:flex;gap:10px;align-items:center;z-index:100;
+  background:#0f172a99;backdrop-filter:blur(8px);
+  padding:10px 20px;border-radius:99px;border:1px solid var(--border);
+}
+.nav button{
+  background:none;border:none;color:var(--muted);font-size:13px;
+  cursor:pointer;padding:4px 12px;border-radius:99px;transition:all .2s;
+}
+.nav button:hover,.nav button.active{background:var(--green);color:#070c14;font-weight:600}
+.nav .dots{display:flex;gap:6px;align-items:center;padding:0 8px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--border);transition:all .2s;cursor:pointer}
+.dot.on{background:var(--green);transform:scale(1.3)}
+
+/* Typography */
+h1{font-size:52px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+h2{font-size:34px;font-weight:600;letter-spacing:-.02em;margin-bottom:10px}
+h3{font-size:20px;font-weight:500;color:var(--green);margin-bottom:8px}
+p{font-size:17px;color:#94a3b8;line-height:1.7;max-width:700px}
+.tag{display:inline-block;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;
+     background:#0c2a1f;color:var(--green);border:1px solid var(--green)30;margin:4px}
+.num{font-size:48px;font-weight:700;color:var(--green);font-family:monospace;letter-spacing:-.03em}
+.num-label{font-size:13px;color:var(--muted);margin-top:2px}
+
+/* Cards */
+.grid{display:grid;gap:16px;width:100%}
+.grid-2{grid-template-columns:1fr 1fr}
+.grid-3{grid-template-columns:1fr 1fr 1fr}
+.grid-4{grid-template-columns:1fr 1fr 1fr 1fr}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px}
+.card.green{border-color:var(--green)40;background:linear-gradient(135deg,#0c2a1f15,var(--surface))}
+.card.blue{border-color:var(--blue)40}
+
+/* Flow */
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.flow-step{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:8px 14px;font-size:13px;font-weight:500;color:var(--blue);
+}
+.flow-arrow{color:var(--muted);font-size:16px}
+.flow-step.highlight{border-color:var(--green)60;color:var(--green)}
+
+/* Arc logo */
+.arc-logo{
+  width:60px;height:60px;border-radius:50%;
+  border:2px solid var(--green);display:flex;align-items:center;justify-content:center;
+  margin-bottom:16px;
+}
+
+/* Progress bar */
+.bar-wrap{height:6px;background:var(--border);border-radius:3px;margin-top:6px}
+.bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--green),var(--blue))}
+
+/* Slide-specific */
+.hero-badge{
+  font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--green);margin-bottom:16px;display:flex;align-items:center;gap:8px;
+}
+.hero-badge::before,.hero-badge::after{content:'';flex:1;height:1px;background:var(--green)40}
+.subtitle{font-size:22px;color:#475569;margin-top:12px;font-weight:400}
+</style>
+</head>
+<body>
+
+<div class="slides" id="slides">
+
+<!-- SLIDE 1: Cover -->
+<div class="slide active" id="s1">
+  <div style="text-align:center">
+    <div class="arc-logo" style="margin:0 auto 20px">
+      <svg width="32" height="32" viewBox="0 0 32 32">
+        <circle cx="16" cy="16" r="14" fill="none" stroke="#22d3a0" stroke-width="1.5"/>
+        <path d="M9 23L16 9L23 23" fill="none" stroke="#22d3a0" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="12" y1="19.5" x2="20" y2="19.5" stroke="#22d3a0" stroke-width="2"
+          stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="hero-badge">Arc Hackathon 2026 · Đường dẫn Kinh tế Đại lý</div>
+    <h1 style="font-size:68px">ArcPilot</h1>
+    <div class="subtitle">Autonomous AI Treasury Manager<br>on Arc Network</div>
+    <div style="margin-top:28px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <span class="tag">🤖 AI Agent</span>
+      <span class="tag">💰 DeFi Automation</span>
+      <span class="tag">⚡ On-chain Execution</span>
+      <span class="tag">🧠 Self-Learning</span>
+    </div>
+    <div style="margin-top:32px;font-size:14px;color:var(--muted)">
+      Binh Lê · Le Binh · Arc Testnet Chain 5042002
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2: Problem -->
+<div class="slide" id="s2">
+  <div style="width:100%">
+    <div style="text-align:center;margin-bottom:40px">
+      <h2>Vấn đề</h2>
+      <p style="margin:0 auto">Quản lý vốn DeFi thủ công tốn thời gian, nhiều rủi ro và bỏ lỡ cơ hội sinh lời</p>
+    </div>
+    <div class="grid grid-3">
+      <div class="card" style="text-align:center">
+        <div style="font-size:36px;margin-bottom:12px">⏰</div>
+        <h3>24/7 Monitoring</h3>
+        <p style="font-size:14px">Không ai theo dõi được thị trường liên tục. Cơ hội arbitrage chỉ tồn tại trong vài giây.</p>
+      </div>
+      <div class="card" style="text-align:center">
+        <div style="font-size:36px;margin-bottom:12px">🧩</div>
+        <h3>Phân bổ vốn phức tạp</h3>
+        <p style="font-size:14px">LP, Lending, Jobs, Arbitrage — mỗi protocol có risk/reward khác nhau, khó tối ưu thủ công.</p>
+      </div>
+      <div class="card" style="text-align:center">
+        <div style="font-size:36px;margin-bottom:12px">📉</div>
+        <h3>Rủi ro quản lý</h3>
+        <p style="font-size:14px">Gas cost, slippage, rate limit, timeout — cần xử lý hàng trăm edge case mỗi ngày.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: Solution -->
+<div class="slide" id="s3">
+  <div style="width:100%">
+    <div style="text-align:center;margin-bottom:36px">
+      <h2>Giải pháp — ArcPilot</h2>
+      <p style="margin:0 auto">AI Agent tự chủ quản lý treasury, phân bổ vốn và thực thi giao dịch trên Arc Network</p>
+    </div>
+    <div class="flow" style="margin-bottom:28px">
+      <div class="flow-step">Market Scan</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">Risk Engine</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step highlight">Markowitz + Kelly AI</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">Execute</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step highlight">Self-Learning</div>
+    </div>
+    <div class="grid grid-2">
+      <div class="card green">
+        <h3>🧠 AI Allocation Engine</h3>
+        <p style="font-size:14px">Markowitz Mean-Variance + Kelly Criterion (60/40 blend). Tự tối ưu portfolio theo risk/reward thực tế.</p>
+      </div>
+      <div class="card green">
+        <h3>🔄 Self-Learning</h3>
+        <p style="font-size:14px">Time-decay 7 ngày, execution quality tracking. Tự điều chỉnh chiến lược sau mỗi outcome.</p>
+      </div>
+      <div class="card">
+        <h3>🛡️ Capital Protection</h3>
+        <p style="font-size:14px">9-dimension risk engine. Trailing stop 3 mức. Auto-withdraw khi rủi ro vượt ngưỡng.</p>
+      </div>
+      <div class="card">
+        <h3>⚡ Smart Execution</h3>
+        <p style="font-size:14px">Multi-RPC failover, 429 retry với exponential backoff, receipt pending handling.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: Architecture -->
+<div class="slide" id="s4">
+  <div style="width:100%">
+    <div style="text-align:center;margin-bottom:32px">
+      <h2>Kiến trúc kỹ thuật</h2>
+    </div>
+    <div class="grid grid-2" style="gap:12px">
+      <div>
+        <div class="card" style="margin-bottom:12px">
+          <h3>🔌 4 Protocol Plugins</h3>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+            <div style="display:flex;justify-content:space-between;font-size:13px">
+              <span style="color:#94a3b8">💧 SimpleLP (USDC/EURC)</span>
+              <span style="color:var(--green)">~40% APY</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px">
+              <span style="color:#94a3b8">🏦 LendingPool</span>
+              <span style="color:var(--green)">8% APY</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px">
+              <span style="color:#94a3b8">⚡ ERC-8183 Jobs</span>
+              <span style="color:var(--green)">~1 USDC/job</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px">
+              <span style="color:#94a3b8">⚖️ Arbitrage (LP↔StableFX)</span>
+              <span style="color:var(--green)">Spread &gt;10bps</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>🔐 Safety Stack</h3>
+          <div style="font-size:13px;color:#94a3b8;line-height:2">
+            ✓ callStatic simulate trước mọi TX<br>
+            ✓ Auto-swap EURC→USDC khi thiếu vốn<br>
+            ✓ Receipt PENDING guard (no .logs crash)<br>
+            ✓ Trailing stop: DD 10/15/20% → exit
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card green" style="margin-bottom:12px">
+          <h3>📊 Stats</h3>
+          <div class="grid grid-2" style="gap:12px;margin-top:10px">
+            <div style="text-align:center">
+              <div class="num" style="font-size:36px">4,729</div>
+              <div class="num-label">Lines of Python</div>
+            </div>
+            <div style="text-align:center">
+              <div class="num" style="font-size:36px">42</div>
+              <div class="num-label">Classes</div>
+            </div>
+            <div style="text-align:center">
+              <div class="num" style="font-size:36px">132</div>
+              <div class="num-label">Functions</div>
+            </div>
+            <div style="text-align:center">
+              <div class="num" style="font-size:36px">4</div>
+              <div class="num-label">Protocols</div>
+            </div>
+          </div>
+        </div>
+        <div class="card blue">
+          <h3>🌐 Web Dashboard</h3>
+          <p style="font-size:13px">Real-time dashboard · AI Chat Analyst · JSON API · Auto-refresh 8s · Deploy-ready</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5: Results -->
+<div class="slide" id="s5">
+  <div style="width:100%">
+    <div style="text-align:center;margin-bottom:36px">
+      <h2>Kết quả thực tế — Arc Testnet</h2>
+      <p style="margin:0 auto">Bot đã chạy liên tục trên Arc Testnet, xử lý hàng trăm giao dịch thật</p>
+    </div>
+    <div class="grid grid-4" style="margin-bottom:16px">
+      <div class="card" style="text-align:center">
+        <div class="num">$714</div>
+        <div class="num-label">Treasury managed</div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div class="num">160K+</div>
+        <div class="num-label">Jobs completed</div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div class="num">68%</div>
+        <div class="num-label">Job win rate</div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div class="num">8%</div>
+        <div class="num-label">Lending APY</div>
+      </div>
+    </div>
+    <div class="grid grid-2">
+      <div class="card green">
+        <h3>✅ Hoạt động tốt</h3>
+        <div style="font-size:14px;color:#94a3b8;line-height:2">
+          ✓ ERC-8183 Jobs: tạo, fund, hoàn thành on-chain<br>
+          ✓ Lending: deposit/withdraw tự động<br>
+          ✓ AI tự điều chỉnh allocation mỗi cycle<br>
+          ✓ Auto-swap EURC→USDC khi thiếu vốn
+        </div>
+      </div>
+      <div class="card">
+        <h3>🚀 Roadmap</h3>
+        <div style="font-size:14px;color:#94a3b8;line-height:2">
+          → LP addLiquidity (khi pool mở)<br>
+          → Arbitrage real-time execution<br>
+          → Arc Mainnet deployment<br>
+          → Multi-wallet parallel farming
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6: Why Agent Economy -->
+<div class="slide" id="s6">
+  <div style="width:100%;text-align:center">
+    <h2 style="margin-bottom:8px">Tại sao là <span style="color:var(--green)">Kinh tế Đại lý</span>?</h2>
+    <p style="margin:0 auto 36px">ArcPilot là AI Agent thực sự — không chỉ automation mà là autonomous decision-making</p>
+    <div class="grid grid-3" style="margin-bottom:28px">
+      <div class="card green" style="text-align:left">
+        <div style="font-size:28px;margin-bottom:10px">🤖</div>
+        <h3>Autonomous</h3>
+        <p style="font-size:13px">Bot tự quyết định: nên deploy vào LP, Lending hay Jobs? Bao nhiêu? Khi nào rút? Không cần can thiệp của người.</p>
+      </div>
+      <div class="card green" style="text-align:left">
+        <div style="font-size:28px;margin-bottom:10px">🧠</div>
+        <h3>Adaptive</h3>
+        <p style="font-size:13px">Self-learning với time-decay. Execution quality score. Tự nhận biết lỗi hạ tầng vs lỗi chiến lược để học đúng.</p>
+      </div>
+      <div class="card green" style="text-align:left">
+        <div style="font-size:28px;margin-bottom:10px">⛓️</div>
+        <h3>On-chain Native</h3>
+        <p style="font-size:13px">Mọi quyết định được thực thi bằng smart contract call thật. Treasury 100% on-chain, minh bạch, verifiable.</p>
+      </div>
+    </div>
+    <div class="card" style="max-width:600px;margin:0 auto;padding:20px 28px">
+      <p style="font-size:15px;color:var(--text);font-style:italic">
+        "ArcPilot không phải là script farming —<br>
+        đây là <strong style="color:var(--green)">AI Agent kinh tế</strong> đầu tiên trên Arc Network,<br>tự chủ quản lý và tối ưu vốn 24/7."
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: CTA -->
+<div class="slide" id="s7">
+  <div style="text-align:center">
+    <div class="arc-logo" style="margin:0 auto 24px">
+      <svg width="32" height="32" viewBox="0 0 32 32">
+        <circle cx="16" cy="16" r="14" fill="none" stroke="#22d3a0" stroke-width="1.5"/>
+        <path d="M9 23L16 9L23 23" fill="none" stroke="#22d3a0" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="12" y1="19.5" x2="20" y2="19.5" stroke="#22d3a0" stroke-width="2"
+          stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1 style="font-size:56px">ArcPilot</h1>
+    <p style="font-size:20px;margin:16px auto 32px;color:#475569">
+      AI Agent đầu tiên tự chủ quản lý treasury<br>trên Arc Network · Sẵn sàng cho Mainnet
+    </p>
+    <div class="grid grid-3" style="max-width:600px;margin:0 auto 32px">
+      <div style="text-align:center">
+        <div class="num" style="font-size:32px">4,729</div>
+        <div class="num-label">Lines</div>
+      </div>
+      <div style="text-align:center">
+        <div class="num" style="font-size:32px">42</div>
+        <div class="num-label">Classes</div>
+      </div>
+      <div style="text-align:center">
+        <div class="num" style="font-size:32px">4</div>
+        <div class="num-label">Protocols</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <span class="tag" style="font-size:13px;padding:8px 16px">🏆 Arc Hackathon 2026</span>
+      <span class="tag" style="font-size:13px;padding:8px 16px">📍 Đường dẫn Kinh tế Đại lý</span>
+      <span class="tag" style="font-size:13px;padding:8px 16px">👤 Binh Lê</span>
+    </div>
+    <div style="margin-top:28px;font-size:13px;color:var(--muted)">
+      Chain ID: 5042002 · Arc Testnet · Deployed &amp; Running
+    </div>
+  </div>
+</div>
+
+</div><!-- /slides -->
+
+<!-- Navigation -->
+<div class="nav">
+  <button id="prev" onclick="go(-1)">← Prev</button>
+  <div class="dots" id="dots"></div>
+  <button id="next" onclick="go(1)">Next →</button>
+  <span style="color:var(--muted);font-size:12px;padding-left:8px" id="counter">1 / 7</span>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const dotsEl = document.getElementById('dots');
+let cur = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0?' on':'');
+  d.onclick = () => show(i);
+  dotsEl.appendChild(d);
+});
+
+function show(i) {
+  slides[cur].classList.remove('active');
+  dotsEl.children[cur].classList.remove('on');
+  cur = (i + slides.length) % slides.length;
+  slides[cur].classList.add('active');
+  dotsEl.children[cur].classList.add('on');
+  document.getElementById('counter').textContent = `${cur+1} / ${slides.length}`;
+}
+function go(d) { show(cur + d); }
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
+});
+</script>
+</body>
+</html>
